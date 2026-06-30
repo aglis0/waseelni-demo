@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wasselni v2 — Gestion de commandes</title>
+<link href="https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f2ee;
+  --surface: #ffffff;
+  --surface2: #f0ece6;
+  --border: #e0d8cf;
+  --accent: #e8420a;
+  --accent2: #1a1a2e;
+  --text: #1a1a1a;
+  --muted: #8a8078;
+  --green: #1a7a4a;
+  --green-bg: #e8f5ee;
+  --orange: #e8420a;
+  --orange-bg: #fef0eb;
+  --blue: #1a4a8a;
+  --blue-bg: #e8f0fb;
+  --yellow: #b87a00;
+  --yellow-bg: #fef8e8;
+  --red: #c0392b;
+  --red-bg: #fdecea;
+  --shadow: 0 2px 12px rgba(0,0,0,0.06);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Cabinet Grotesk', sans-serif;
+  min-height: 100vh;
+}
+
+.app {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+}
+
+/* SIDEBAR */
+.sidebar {
+  grid-row: 1 / 3;
+  background: var(--accent2);
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px 24px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  margin-bottom: 12px;
+}
+
+.logo-icon {
+  width: 36px; height: 36px;
+  background: var(--accent);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+}
+
+.logo-text { color: white; font-size: 1.2rem; font-weight: 900; letter-spacing: -0.5px; }
+.logo-text span { color: #f0c040; }
+
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 10px;
+  color: rgba(255,255,255,0.6);
+  font-size: 0.875rem; font-weight: 500;
+  cursor: pointer; transition: all 0.2s;
+}
+.nav-item:hover { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.9); }
+.nav-item.active { background: var(--accent); color: white; }
+.nav-icon { font-size: 1rem; width: 20px; text-align: center; }
+
+.nav-section {
+  font-size: 0.65rem; font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; color: rgba(255,255,255,0.25);
+  padding: 16px 12px 6px;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  padding-top: 16px;
+}
+
+.user-info { display: flex; align-items: center; gap: 10px; padding: 8px 12px; }
+.avatar {
+  width: 32px; height: 32px; background: var(--accent);
+  border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  font-size: 0.8rem; font-weight: 800; color: white;
+}
+.user-name { color: white; font-size: 0.8rem; font-weight: 600; }
+.user-plan { color: rgba(255,255,255,0.4); font-size: 0.7rem; }
+
+/* TOPBAR */
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px; height: 60px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+
+.page-title { font-size: 1.1rem; font-weight: 800; }
+.topbar-actions { display: flex; align-items: center; gap: 10px; }
+
+/* MAIN */
+.main {
+  padding: 24px;
+  overflow-y: auto;
+  display: flex; flex-direction: column; gap: 20px;
+}
+
+/* STATS */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px; padding: 16px;
+  display: flex; flex-direction: column; gap: 8px;
+  box-shadow: var(--shadow);
+}
+
+.stat-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+.stat-value { font-size: 1.6rem; font-weight: 900; letter-spacing: -1px; font-family: 'JetBrains Mono', monospace; }
+.stat-sub { font-size: 0.75rem; color: var(--muted); }
+.stat-up { color: var(--green); }
+
+/* PANELS */
+.panels {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 16px; align-items: start;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px; overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.panel-header {
+  padding: 16px 20px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+
+.panel-title { font-size: 0.875rem; font-weight: 800; }
+.panel-body { padding: 16px 20px; }
+
+/* TABS */
+.input-tabs { display: flex; border-bottom: 1px solid var(--border); }
+.input-tab {
+  padding: 12px 20px;
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-size: 0.82rem; font-weight: 700;
+  cursor: pointer; border: none; background: transparent;
+  color: var(--muted); border-bottom: 2px solid transparent;
+  margin-bottom: -1px; transition: all 0.2s;
+  display: flex; align-items: center; gap: 6px;
+}
+.input-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab-content { display: none; padding: 16px 20px; }
+.tab-content.active { display: block; }
+
+/* FORM */
+textarea {
+  width: 100%;
+  background: var(--surface2); border: 1.5px solid var(--border);
+  border-radius: 12px; padding: 14px;
+  color: var(--text); font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem; line-height: 1.7;
+  resize: vertical; min-height: 110px;
+  outline: none; transition: border-color 0.2s;
+}
+textarea:focus { border-color: var(--accent); }
+textarea::placeholder { color: var(--muted); font-family: 'Cabinet Grotesk', sans-serif; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.form-field { display: flex; flex-direction: column; gap: 5px; }
+.form-field.full { grid-column: 1 / -1; }
+
+label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+
+input, select {
+  background: var(--surface2); border: 1.5px solid var(--border);
+  border-radius: 10px; padding: 10px 12px;
+  color: var(--text); font-family: 'Cabinet Grotesk', sans-serif;
+  font-size: 0.875rem; font-weight: 500; outline: none;
+  transition: border-color 0.2s; width: 100%;
+}
+input:focus, select:focus { border-color: var(--accent); }
+
+/* BUTTONS */
+.btn {
+  padding: 10px 18px; border-radius: 10px;
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-weight: 800; font-size: 0.875rem;
+  cursor: pointer; border: none; transition: all 0.2s;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+
+.btn-primary {
+  background: var(--accent); color: white;
+  width: 100%; justify-content: center;
+  padding: 13px; font-size: 0.95rem;
+  border-radius: 12px; margin-top: 12px;
+}
+.btn-primary:hover { background: #d03a08; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(232,66,10,0.3); }
+.btn-primary:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; transform: none; box-shadow: none; }
+
+.btn-ghost {
+  background: transparent; color: var(--muted);
+  border: 1.5px solid var(--border); font-size: 0.78rem; padding: 6px 12px;
+}
+.btn-ghost:hover { border-color: var(--text); color: var(--text); }
+
+.btn-excel {
+  background: var(--green-bg); color: var(--green);
+  border: 1px solid rgba(26,122,74,0.2); font-size: 0.78rem; padding: 6px 12px;
+}
+.btn-excel:hover { background: #d4eddf; }
+
+/* COMMANDES */
+.commandes-empty {
+  text-align: center; padding: 40px 20px; color: var(--muted);
+}
+.commandes-empty .empty-icon { font-size: 2.5rem; margin-bottom: 8px; }
+.commandes-empty p { font-size: 0.875rem; }
+
+.commande-header-row {
+  display: grid;
+  grid-template-columns: 2fr 1.2fr 1fr 1fr 1fr auto;
+  padding: 8px 20px; gap: 12px;
+  background: var(--surface2); border-bottom: 1px solid var(--border);
+}
+.col-header { font-size: 0.65rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); }
+
+.commande-row {
+  display: grid;
+  grid-template-columns: 2fr 1.2fr 1fr 1fr 1fr auto;
+  align-items: center; padding: 12px 20px;
+  border-bottom: 1px solid var(--border); gap: 12px;
+  animation: fadeIn 0.3s ease; transition: background 0.15s;
+}
+.commande-row:hover { background: var(--surface2); }
+.commande-row:last-child { border-bottom: none; }
+.commande-row.incomplete { border-left: 3px solid var(--red); background: #fff8f8; }
+.commande-row.incomplete:hover { background: #ffe8e8; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.client-name { font-size: 0.875rem; font-weight: 700; }
+.client-phone { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+.incomplete-tag {
+  font-size: 0.65rem; font-weight: 700;
+  background: var(--red-bg); color: var(--red);
+  padding: 2px 6px; border-radius: 5px; margin-top: 3px;
+  display: inline-block;
+}
+
+.wilaya-badge {
+  font-size: 0.75rem; font-weight: 600;
+  color: var(--blue); background: var(--blue-bg);
+  padding: 3px 8px; border-radius: 6px; display: inline-block;
+}
+
+.price-cell {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.875rem; font-weight: 700; color: var(--accent);
+}
+
+.status-select {
+  font-size: 0.72rem; padding: 4px 8px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--surface);
+  font-family: 'Cabinet Grotesk', sans-serif; font-weight: 700; cursor: pointer; outline: none;
+}
+
+.row-actions { display: flex; gap: 4px; flex-wrap: wrap; }
+
+.action-btn {
+  width: 28px; height: 28px; border-radius: 7px;
+  border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.82rem; transition: all 0.15s;
+}
+.action-btn:hover { transform: scale(1.1); }
+.action-zr { background: var(--orange-bg); color: var(--orange); }
+.action-wa { background: #e8f5ee; color: #25d366; }
+.action-edit { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+.action-del { background: var(--red-bg); color: var(--red); }
+
+/* PRODUITS */
+.produit-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 12px; background: var(--surface2);
+  border-radius: 10px; border: 1px solid var(--border); margin-bottom: 8px;
+}
+.produit-name { font-size: 0.875rem; font-weight: 700; }
+.produit-price { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; font-weight: 600; color: var(--accent); }
+
+.p-btn {
+  width: 24px; height: 24px; border-radius: 6px; border: none;
+  cursor: pointer; font-size: 0.7rem;
+  display: flex; align-items: center; justify-content: center; transition: all 0.15s;
+}
+.p-btn:hover { transform: scale(1.15); }
+.p-del { background: var(--red-bg); color: var(--red); }
+
+.add-produit-row { display: flex; gap: 8px; margin-top: 4px; }
+.add-produit-row input { flex: 1; padding: 8px 10px; font-size: 0.8rem; }
+.btn-add-p {
+  background: var(--accent); color: white; border: none;
+  border-radius: 10px; padding: 8px 14px;
+  font-family: 'Cabinet Grotesk', sans-serif; font-weight: 800;
+  font-size: 0.8rem; cursor: pointer; white-space: nowrap;
+}
+.btn-add-p:hover { background: #d03a08; }
+
+/* ZR Connect */
+.zr-connect {
+  background: var(--surface2); border: 1.5px dashed var(--border);
+  border-radius: 12px; padding: 14px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.zr-status {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 0.82rem; font-weight: 700;
+}
+.zr-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--muted);
+}
+.zr-dot.connected { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.zr-dot.error { background: var(--red); }
+
+/* STOPDESKS */
+.stopdesk-list {
+  max-height: 180px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 4px;
+  margin-top: 8px;
+}
+.stopdesk-item {
+  padding: 7px 10px; background: var(--surface);
+  border-radius: 8px; border: 1px solid var(--border);
+  font-size: 0.78rem; font-weight: 600; cursor: pointer;
+  transition: all 0.15s;
+}
+.stopdesk-item:hover { border-color: var(--accent); color: var(--accent); }
+.stopdesk-item.selected { background: var(--orange-bg); border-color: var(--accent); color: var(--accent); }
+
+/* MODAL */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.4); backdrop-filter: blur(4px);
+  z-index: 200; align-items: center; justify-content: center; padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+
+.modal {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; padding: 28px; width: 100%; max-width: 480px;
+  box-shadow: var(--shadow-lg); animation: modalIn 0.2s ease;
+  max-height: 90vh; overflow-y: auto;
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.95) translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.modal-title { font-size: 1.1rem; font-weight: 900; margin-bottom: 20px; }
+.modal-actions { display: flex; gap: 8px; margin-top: 20px; }
+.btn-cancel { flex: 1; background: var(--surface2); color: var(--muted); border: 1.5px solid var(--border); justify-content: center; font-weight: 700; }
+.btn-save { flex: 2; background: var(--accent); color: white; justify-content: center; }
+.btn-save:hover { background: #d03a08; }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--accent2); color: white;
+  padding: 12px 20px; border-radius: 12px;
+  font-size: 0.875rem; font-weight: 600;
+  box-shadow: var(--shadow-lg);
+  transform: translateY(80px); opacity: 0;
+  transition: all 0.3s ease; z-index: 300;
+}
+.toast.show { transform: none; opacity: 1; }
+.toast.success { background: var(--green); }
+.toast.error { background: var(--red); }
+
+/* SPINNER */
+.spinner {
+  display: none; width: 16px; height: 16px;
+  border: 2px solid rgba(255,255,255,0.4);
+  border-top-color: white; border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+.spinner.show { display: inline-block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.tag-domicile { font-size: 0.68rem; padding: 2px 7px; border-radius: 5px; background: var(--blue-bg); color: var(--blue); font-weight: 700; }
+.tag-bureau { font-size: 0.68rem; padding: 2px 7px; border-radius: 5px; background: var(--yellow-bg); color: var(--yellow); font-weight: 700; }
+
+.info-box {
+  background: var(--blue-bg); border: 1px solid rgba(26,74,138,0.15);
+  border-radius: 10px; padding: 10px 14px;
+  font-size: 0.8rem; color: var(--blue); margin-top: 8px;
+}
+
+.section-divider { height: 1px; background: var(--border); margin: 12px 0; }
+
+.zr-badge {
+  font-size: 0.65rem; font-weight: 700; padding: 2px 7px;
+  border-radius: 5px; background: var(--orange-bg); color: var(--orange);
+}
+
+@media (max-width: 1024px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .panels { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">🚀</div>
+    <div class="logo-text">Wassel<span>ni</span></div>
+  </div>
+  <div class="nav-section">Principal</div>
+  <div class="nav-item active"><span class="nav-icon">📊</span> Tableau de bord</div>
+  <div class="nav-section">Paramètres</div>
+  <div class="nav-item"><span class="nav-icon">🏷️</span> Mes produits</div>
+  <div class="nav-item"><span class="nav-icon">🚚</span> ZR Express</div>
+  <div class="sidebar-bottom">
+    <div class="user-info">
+      <div class="avatar">AG</div>
+      <div>
+        <div class="user-name">Aghiles</div>
+        <div class="user-plan">Plan Pro</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="page-title">Tableau de bord</div>
+  <div class="topbar-actions">
+    <button class="btn btn-ghost" onclick="exportExcel()">📥 Export Excel ZR</button>
+    <button class="btn" style="background:var(--accent);color:white;padding:8px 16px;font-size:0.82rem;" onclick="envoyerToutZR()">🚀 Tout envoyer ZR</button>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- STATS -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Commandes aujourd'hui</div>
+      <div class="stat-value" id="stat-today">0</div>
+      <div class="stat-sub stat-up" id="stat-incomplete-info"></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">En livraison</div>
+      <div class="stat-value" id="stat-sent">0</div>
+      <div class="stat-sub">expédiées ZR</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">CA encaissé</div>
+      <div class="stat-value" id="stat-ca">0</div>
+      <div class="stat-sub">dinars algériens</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Retours / Pertes</div>
+      <div class="stat-value" id="stat-returned" style="color:var(--red)">0</div>
+      <div class="stat-sub">à récupérer</div>
+    </div>
+  </div>
+
+  <!-- PANELS -->
+  <div class="panels">
+
+    <!-- LEFT -->
+    <div style="display:flex;flex-direction:column;gap:16px;">
+
+      <!-- INPUT -->
+      <div class="panel">
+        <div class="input-tabs">
+          <button class="input-tab active" onclick="switchTab('msg')" id="tab-msg">💬 Message</button>
+          <button class="input-tab" onclick="switchTab('screenshot')" id="tab-screenshot">📸 Capture</button>
+          <button class="input-tab" onclick="switchTab('form')" id="tab-form">✏️ Manuel</button>
+          <button class="input-tab" onclick="switchTab('template')" id="tab-template">📋 Modèle</button>
+        </div>
+
+        <!-- Message Tab -->
+        <div class="tab-content active" id="tab-content-msg">
+          <div class="info-box" style="margin-bottom:12px;">
+            🌐 Supporte le français, l'arabe et le dialecte algérien
+          </div>
+          <textarea id="msg-input" placeholder="Colle ici le message du client...
+
+Exemples acceptés:
+• Karim Bouzid, 0661234567, Alger Hydra, 2 lunettes noires, domicile
+• كريم، 0770123456، وهران، نضارة كحلة، المنزل
+• sara meziani 0550987654 constantine bureau stopdesk"></textarea>
+          <div id="msg-error" style="display:none;color:var(--red);font-size:0.8rem;margin-top:6px;"></div>
+          <button class="btn btn-primary" id="btn-analyser" onclick="analyserMessage()">
+            <div class="spinner" id="spinner"></div>
+            <span id="btn-text">✨ Analyser et ajouter</span>
+          </button>
+        </div>
+
+        <!-- Screenshot Tab -->
+        <div class="tab-content" id="tab-content-screenshot">
+          <div class="info-box" style="margin-bottom:12px;">
+            📸 Prends une capture de ta discussion WhatsApp / Messenger / Instagram — l'IA lit tout automatiquement
+          </div>
+
+          <!-- Upload button mobile-friendly -->
+          <div id="drop-zone" style="display:flex;flex-direction:column;gap:10px;">
+            <input type="file" id="img-input-gallery" accept="image/*"
+              style="display:block;width:100%;padding:16px;background:var(--surface2);border:2px dashed var(--border);border-radius:12px;font-family:'Cabinet Grotesk',sans-serif;font-size:0.875rem;font-weight:600;cursor:pointer;color:var(--text);"
+              onchange="handleImageSelect(event)" />
+            <div style="font-size:0.75rem;color:var(--muted);text-align:center;">📱 Appuie sur le champ pour choisir ton screenshot</div>
+          </div>
+          <input type="file" id="img-input" accept="image/*" style="display:none;" onchange="handleImageSelect(event)" />
+
+          <!-- Preview -->
+          <div id="img-preview" style="display:none;margin-top:12px;position:relative;">
+            <img id="img-preview-src" style="width:100%;max-height:200px;object-fit:contain;border-radius:10px;border:1px solid var(--border);" />
+            <button onclick="clearImage()" style="position:absolute;top:6px;right:6px;background:var(--red);color:white;border:none;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:0.75rem;font-weight:700;">✕</button>
+          </div>
+
+          <div id="img-error" style="display:none;color:var(--red);font-size:0.8rem;margin-top:8px;"></div>
+
+          <button class="btn btn-primary" id="btn-analyser-img" onclick="analyserImage()" disabled>
+            <div class="spinner" id="spinner-img"></div>
+            <span id="btn-text-img">📸 Analyser la capture</span>
+          </button>
+        </div>
+
+        <!-- Form Tab -->
+        <div class="tab-content" id="tab-content-form">
+          <div class="form-grid">
+            <div class="form-field">
+              <label>Nom complet *</label>
+              <input type="text" id="f-nom" placeholder="Karim Bouzid" />
+            </div>
+            <div class="form-field">
+              <label>Téléphone *</label>
+              <input type="text" id="f-tel" placeholder="0661234567" />
+            </div>
+            <div class="form-field">
+              <label>WhatsApp / Messenger</label>
+              <input type="text" id="f-contact" placeholder="Lien ou @username" />
+            </div>
+            <div class="form-field">
+              <label>Wilaya *</label>
+              <input type="text" id="f-wilaya" placeholder="Alger" />
+            </div>
+            <div class="form-field full">
+              <label>Adresse (domicile)</label>
+              <input type="text" id="f-adresse" placeholder="Rue, quartier... (laisser vide = bureau)" />
+            </div>
+            <div class="form-field">
+              <label>Produit *</label>
+              <select id="f-produit"></select>
+            </div>
+            <div class="form-field">
+              <label>Quantité</label>
+              <input type="number" id="f-qte" value="1" min="1" />
+            </div>
+            <div class="form-field">
+              <label>Couleur</label>
+              <input type="text" id="f-couleur" placeholder="Noir, marron..." />
+            </div>
+            <div class="form-field">
+              <label>Livraison</label>
+              <select id="f-livraison">
+                <option value="domicile">🏠 Domicile</option>
+                <option value="bureau">🏢 Bureau (Stopdesk)</option>
+              </select>
+            </div>
+          </div>
+          <!-- StopDesk selector -->
+          <div id="stopdesk-selector" style="display:none;margin-top:10px;">
+            <label>Choisir le bureau ZR Express</label>
+            <input type="text" id="stopdesk-search" placeholder="Chercher un bureau..." oninput="filterStopdeks()" style="margin-top:6px;margin-bottom:6px;" />
+            <div class="stopdesk-list" id="stopdesk-list-form"></div>
+          </div>
+          <button class="btn btn-primary" onclick="ajouterManuel()">+ Ajouter la commande</button>
+        </div>
+
+        <!-- Template Tab -->
+        <div class="tab-content" id="tab-content-template">
+          <div class="info-box" style="margin-bottom:12px;">
+            🔗 Envoie ce lien dans ta discussion WhatsApp / Messenger / Instagram. Le client clique, voit le formulaire visuel (comme une carte dans la discussion) et le remplit lui-même. Sa commande arrive automatiquement ici.
+          </div>
+
+          <!-- Mini aperçu du formulaire (en miniature, non interactif) -->
+          <div style="background:#0e0e0e;border-radius:14px;padding:14px;margin-bottom:14px;">
+            <div style="background:white;border-radius:4px 14px 14px 14px;padding:14px;max-width:100%;">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+                <span style="font-size:1.1rem;">📦</span>
+                <span style="font-weight:800;font-size:0.85rem;color:#1a1a1a;">Formulaire de commande</span>
+              </div>
+              <div style="font-size:0.7rem;color:#666;margin-bottom:10px;">Remplis tes informations pour commander</div>
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                <div style="border:1.5px solid #3b82f6;border-radius:8px;padding:6px 10px;font-size:0.7rem;color:#888;">👤 Nom / Prénom</div>
+                <div style="border:1.5px solid #22c55e;border-radius:8px;padding:6px 10px;font-size:0.7rem;color:#888;">📞 Téléphone</div>
+                <div style="border:1.5px solid #f97316;border-radius:8px;padding:6px 10px;font-size:0.7rem;color:#888;">📍 Wilaya</div>
+                <div style="border:1.5px solid #a855f7;border-radius:8px;padding:6px 10px;font-size:0.7rem;color:#888;">🎨 Couleur / Quantité</div>
+                <div style="border:1.5px solid #14b8a6;border-radius:8px;padding:6px 10px;font-size:0.7rem;color:#888;">🚚 Domicile / Bureau</div>
+              </div>
+              <div style="background:linear-gradient(135deg,#3b82f6,#2563eb);color:white;text-align:center;border-radius:8px;padding:8px;margin-top:10px;font-size:0.75rem;font-weight:700;">➤ Envoyer la commande</div>
+            </div>
+          </div>
+
+          <!-- Lien -->
+          <div class="form-field full" style="margin-bottom:12px;">
+            <label>Lien du formulaire</label>
+            <div style="display:flex;gap:8px;margin-top:6px;">
+              <input type="text" id="form-link" value="https://aglis0.github.io/wasselni/formulaire.html" style="flex:1;" readonly />
+              <button class="btn btn-ghost" style="white-space:nowrap;font-size:1.1rem;font-weight:900;padding:8px 16px;" onclick="copierLienFormulaire()" title="Copier le lien">＋</button>
+            </div>
+            <div style="font-size:0.72rem;color:var(--muted);margin-top:4px;">Appuie sur ＋ pour copier le lien, puis colle-le dans ta discussion</div>
+          </div>
+
+          <div style="margin-top:8px;">
+            <label>Envoyer directement à un client (WhatsApp)</label>
+            <div style="display:flex;gap:8px;margin-top:6px;">
+              <input type="text" id="wa-number" placeholder="Numéro client (ex: 0661234567)" style="flex:1;" />
+              <button class="btn btn-primary" style="margin-top:0;width:auto;padding:10px 16px;white-space:nowrap;" onclick="ouvrirWAavecLien()">💬 Envoyer</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMMANDES -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">📦 Commandes <span id="cmd-count" style="font-size:0.8rem;color:var(--muted);font-weight:500;"></span></div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-excel" onclick="exportExcel()">📥 Excel</button>
+            <button class="btn btn-ghost" onclick="clearAll()">🗑</button>
+          </div>
+        </div>
+
+        <div id="commandes-empty" class="commandes-empty">
+          <div class="empty-icon">📭</div>
+          <p>Aucune commande.<br>Colle un message client pour commencer.</p>
+        </div>
+
+        <div id="commandes-table" style="display:none;">
+          <div class="commande-header-row">
+            <span class="col-header">Client</span>
+            <span class="col-header">Wilaya</span>
+            <span class="col-header">Produit</span>
+            <span class="col-header">Total</span>
+            <span class="col-header">Statut</span>
+            <span class="col-header">Actions</span>
+          </div>
+          <div id="commandes-body"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT -->
+    <div style="display:flex;flex-direction:column;gap:16px;">
+
+      <!-- Produits -->
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">🏷️ Mes produits</div></div>
+        <div class="panel-body">
+          <div id="produits-list"></div>
+          <div class="section-divider"></div>
+          <div class="add-produit-row">
+            <input type="text" id="new-p-nom" placeholder="Nom produit" />
+            <input type="number" id="new-p-prix" placeholder="Prix DA" style="width:90px;" />
+            <button class="btn-add-p" onclick="ajouterProduit()">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ZR Express -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">🚚 ZR Express</div>
+          <span class="zr-badge" id="zr-badge">Non connecté</span>
+        </div>
+        <div class="panel-body">
+          <div class="zr-connect">
+            <div class="zr-status">
+              <div class="zr-dot" id="zr-dot"></div>
+              <span id="zr-status-text">Non connecté</span>
+            </div>
+            <div style="font-size:0.78rem;color:var(--muted);line-height:1.5;" id="zr-info">
+              Clé API configurée. Cliquer pour tester la connexion.
+            </div>
+            <button class="btn btn-ghost" style="font-size:0.78rem;" onclick="testerZR()">🔌 Tester la connexion</button>
+          </div>
+
+          <div id="stopdeks-section" style="display:none;margin-top:12px;">
+            <div style="font-size:0.78rem;font-weight:700;margin-bottom:6px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">
+              Bureaux disponibles <span id="nb-stopdeks"></span>
+            </div>
+            <input type="text" placeholder="Chercher un bureau..." oninput="filterStopdeksPanel(this.value)" style="margin-bottom:8px;font-size:0.8rem;padding:8px 10px;" />
+            <div class="stopdesk-list" id="stopdeks-panel"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+</div>
+
+<!-- MODAL EDIT -->
+<div class="modal-overlay" id="modal-edit">
+  <div class="modal">
+    <div class="modal-title">✏️ Modifier la commande</div>
+    <div class="form-grid">
+      <div class="form-field"><label>Nom</label><input id="e-nom" type="text" /></div>
+      <div class="form-field"><label>Téléphone</label><input id="e-tel" type="text" /></div>
+      <div class="form-field"><label>WhatsApp / Contact</label><input id="e-contact" type="text" placeholder="Lien ou @" /></div>
+      <div class="form-field"><label>Wilaya</label><input id="e-wilaya" type="text" /></div>
+      <div class="form-field full"><label>Adresse</label><input id="e-adresse" type="text" /></div>
+      <div class="form-field"><label>Commune</label><input id="e-commune" type="text" /></div>
+      <div class="form-field"><label>Couleur</label><input id="e-couleur" type="text" /></div>
+      <div class="form-field">
+        <label>Statut</label>
+        <select id="e-statut">
+          <option value="pending">⏳ En attente</option>
+          <option value="sent">🚚 Expédiée</option>
+          <option value="delivered">✅ Livrée</option>
+          <option value="returned">↩️ Retournée</option>
+          <option value="cashed">💰 Encaissée</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Livraison</label>
+        <select id="e-livraison">
+          <option value="domicile">🏠 Domicile</option>
+          <option value="bureau">🏢 Bureau</option>
+          <option value="incomplete">⚠️ À préciser</option>
+        </select>
+      </div>
+    </div>
+    <div id="e-stopdesk-section" style="display:none;margin-top:10px;">
+      <label>Bureau ZR Express</label>
+      <select id="e-stopdesk" style="margin-top:6px;"></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-cancel" onclick="closeModal()">Annuler</button>
+      <button class="btn btn-save" onclick="saveEdit()">💾 Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ======= CONFIG =======
+const ZR_TOKEN = "Dj0FPqHlATkIoClo3QfGV21QLuwWZYmxIO7W3FHvMgRpuol6nUtrTSZihkx0AsdE";
+const ZR_TENANT = "0fdfde13-e8ba-4212-8a25-fb7f2984f839";
+const ZR_BASE = "https://app.procolis.com/api/v1";
+
+// ======= STATE =======
+let produits = JSON.parse(localStorage.getItem('w2_produits') || 'null') || [
+  { id: 1, nom: 'Lunette', prix: 3300 }
+];
+let commandes = JSON.parse(localStorage.getItem('w2_commandes') || '[]');
+let stopdeks = JSON.parse(localStorage.getItem('w2_stopdeks') || '[]');
+let editingId = null;
+let selectedStopdekForm = null;
+
+function save() {
+  localStorage.setItem('w2_produits', JSON.stringify(produits));
+  localStorage.setItem('w2_commandes', JSON.stringify(commandes));
+  localStorage.setItem('w2_stopdeks', JSON.stringify(stopdeks));
+}
+
+// ======= PRODUITS =======
+function renderProduits() {
+  document.getElementById('produits-list').innerHTML = produits.map(p => `
+    <div class="produit-item">
+      <div><div class="produit-name">${p.nom}</div></div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="produit-price">${p.prix.toLocaleString()} DA</div>
+        <button class="p-btn p-del" onclick="supprimerProduit(${p.id})">✕</button>
+      </div>
+    </div>
+  `).join('');
+
+  const sel = document.getElementById('f-produit');
+  if (sel) sel.innerHTML = produits.map(p => `<option value="${p.id}">${p.nom} — ${p.prix.toLocaleString()} DA</option>`).join('');
+}
+
+function ajouterProduit() {
+  const nom = document.getElementById('new-p-nom').value.trim();
+  const prix = parseInt(document.getElementById('new-p-prix').value);
+  if (!nom || !prix) return showToast('Remplis nom et prix', 'error');
+  produits.push({ id: Date.now(), nom, prix });
+  save(); renderProduits();
+  document.getElementById('new-p-nom').value = '';
+  document.getElementById('new-p-prix').value = '';
+  showToast('Produit ajouté ✓', 'success');
+}
+
+function supprimerProduit(id) {
+  produits = produits.filter(p => p.id !== id);
+  save(); renderProduits();
+}
+
+// ======= ZR EXPRESS API =======
+async function zrFetch(endpoint, method = 'GET', body = null) {
+  const opts = {
+    method,
+    headers: {
+      'token': ZR_TOKEN,
+      'id': ZR_TENANT,
+      'Content-Type': 'application/json'
+    }
+  };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(ZR_BASE + endpoint, opts);
+  return res.json();
+}
+
+async function testerZR() {
+  const dot = document.getElementById('zr-dot');
+  const statusText = document.getElementById('zr-status-text');
+  const badge = document.getElementById('zr-badge');
+  const info = document.getElementById('zr-info');
+
+  statusText.textContent = 'Connexion en cours...';
+  dot.className = 'zr-dot';
+
+  try {
+    const data = await zrFetch('/storedeks');
+    if (data && (Array.isArray(data) || data.storedeks || data.data)) {
+      const list = Array.isArray(data) ? data : (data.storedeks || data.data || []);
+      stopdeks = list;
+      save();
+
+      dot.className = 'zr-dot connected';
+      statusText.textContent = `Connecté — ${list.length} bureaux chargés`;
+      badge.textContent = 'Connecté ✓';
+      badge.style.background = 'var(--green-bg)';
+      badge.style.color = 'var(--green)';
+      info.textContent = `Clé valide. ${list.length} stopdesks ZR Express disponibles.`;
+
+      renderStopdeksPanel(list);
+      renderStopdeksForm(list);
+      showToast(`✓ ZR connecté — ${list.length} bureaux`, 'success');
+    } else {
+      throw new Error('Réponse inattendue');
+    }
+  } catch(e) {
+    dot.className = 'zr-dot error';
+    statusText.textContent = 'Erreur de connexion';
+    badge.textContent = 'Erreur';
+    badge.style.background = 'var(--red-bg)';
+    badge.style.color = 'var(--red)';
+    showToast('Erreur connexion ZR Express', 'error');
+  }
+}
+
+function renderStopdeksPanel(list) {
+  const section = document.getElementById('stopdeks-section');
+  const panel = document.getElementById('stopdeks-panel');
+  document.getElementById('nb-stopdeks').textContent = `(${list.length})`;
+  section.style.display = 'block';
+  panel.innerHTML = list.slice(0, 30).map(s => `
+    <div class="stopdesk-item">${s.Nom || s.nom || s.name || JSON.stringify(s)}</div>
+  `).join('');
+}
+
+function filterStopdeksPanel(q) {
+  const panel = document.getElementById('stopdeks-panel');
+  const filtered = stopdeks.filter(s => {
+    const name = s.Nom || s.nom || s.name || '';
+    return name.toLowerCase().includes(q.toLowerCase());
+  });
+  panel.innerHTML = filtered.map(s => `
+    <div class="stopdesk-item">${s.Nom || s.nom || s.name || ''}</div>
+  `).join('');
+}
+
+function renderStopdeksForm(list) {
+  const container = document.getElementById('stopdesk-list-form');
+  container.innerHTML = list.map((s, i) => {
+    const name = s.Nom || s.nom || s.name || '';
+    return `<div class="stopdesk-item" id="sdk-form-${i}" onclick="selectStopdekForm(${i}, '${name.replace(/'/g,"\\'")}')">
+      ${name}
+    </div>`;
+  }).join('');
+}
+
+function selectStopdekForm(i, name) {
+  document.querySelectorAll('#stopdesk-list-form .stopdesk-item').forEach(el => el.classList.remove('selected'));
+  document.getElementById(`sdk-form-${i}`)?.classList.add('selected');
+  selectedStopdekForm = name;
+}
+
+function filterStopdeks() {
+  const q = document.getElementById('stopdesk-search').value.toLowerCase();
+  const container = document.getElementById('stopdesk-list-form');
+  container.innerHTML = stopdeks
+    .filter(s => (s.Nom || s.nom || s.name || '').toLowerCase().includes(q))
+    .map((s, i) => {
+      const name = s.Nom || s.nom || s.name || '';
+      return `<div class="stopdesk-item" onclick="selectStopdekForm(${i}, '${name.replace(/'/g,"\\'")}')">
+        ${name}
+      </div>`;
+    }).join('');
+}
+
+// Toggle stopdesk selector based on livraison type
+document.addEventListener('DOMContentLoaded', () => {
+  const livSel = document.getElementById('f-livraison');
+  if (livSel) {
+    livSel.addEventListener('change', () => {
+      const show = livSel.value === 'bureau';
+      document.getElementById('stopdesk-selector').style.display = show ? 'block' : 'none';
+      if (show && stopdeks.length) renderStopdeksForm(stopdeks);
+    });
+  }
+  const eLiv = document.getElementById('e-livraison');
+  if (eLiv) {
+    eLiv.addEventListener('change', () => {
+      document.getElementById('e-stopdesk-section').style.display = eLiv.value === 'bureau' ? 'block' : 'none';
+    });
+  }
+});
+
+// ======= ANALYSE MESSAGE IA =======
+async function analyserMessage() {
+  const input = document.getElementById('msg-input').value.trim();
+  if (!input) return;
+
+  const btn = document.getElementById('btn-analyser');
+  const spinner = document.getElementById('spinner');
+  const btnText = document.getElementById('btn-text');
+  const errEl = document.getElementById('msg-error');
+
+  btn.disabled = true;
+  spinner.classList.add('show');
+  btnText.textContent = 'Analyse...';
+  errEl.style.display = 'none';
+
+  const stopdekNames = stopdeks.slice(0, 50).map(s => s.Nom || s.nom || s.name || '').filter(Boolean).join(', ');
+  const produitsInfo = produits.map(p => `- ${p.nom} (id:${p.id}): ${p.prix} DA`).join('\n');
+
+  const prompt = `Tu es un assistant de gestion de commandes pour un vendeur algérien.
+Tu dois extraire les informations de commande depuis un message client.
+Le message peut être en français, en arabe, ou en dialecte algérien (darija).
+
+Produits disponibles:
+${produitsInfo}
+
+Bureaux ZR Express disponibles: ${stopdekNames || 'non chargés'}
+
+Message client:
+${input}
+
+Règles IMPORTANTES:
+1. Si le client donne une adresse précise → livraison = "domicile"
+2. Si le client dit "stopdesk", "bureau", "نقطة استلام" → livraison = "bureau"
+3. Si le client ne précise NI adresse NI type de livraison → livraison = "incomplete" (commande incomplète)
+4. Pour "bureau": cherche le bureau ZR Express correspondant dans la liste
+5. Si wilaya absente → mets "" 
+6. Si téléphone absent → mets ""
+7. Les champs vides ou manquants → mets "" (string vide)
+
+Réponds UNIQUEMENT avec ce JSON valide sans markdown:
+{
+  "nom": "",
+  "telephone": "",
+  "adresse": "",
+  "wilaya": "",
+  "commune": "",
+  "produit": "",
+  "produitId": null,
+  "couleur": "",
+  "quantite": 1,
+  "prixUnitaire": 0,
+  "total": 0,
+  "livraison": "domicile|bureau|incomplete",
+  "stopdesk": "",
+  "contact_link": ""
+}`;
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+
+    const data = await res.json();
+    const text = data.content.map(i => i.text || '').join('');
+    const clean = text.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
+
+    // Auto WhatsApp link
+    if (parsed.telephone && !parsed.contact_link) {
+      const num = parsed.telephone.replace(/\D/g, '');
+      if (num.startsWith('0')) {
+        parsed.contact_link = `https://wa.me/213${num.slice(1)}`;
+      }
+    }
+
+    const commande = {
+      id: Date.now(),
+      ...parsed,
+      statut: 'pending',
+      date: new Date().toISOString(),
+      zr_sent: false,
+    };
+
+    commandes.unshift(commande);
+    save();
+    renderCommandes();
+    document.getElementById('msg-input').value = '';
+
+    if (parsed.livraison === 'incomplete') {
+      showToast('⚠️ Commande incomplète — info livraison manquante', 'error');
+    } else {
+      showToast('Commande ajoutée ✓', 'success');
+    }
+
+  } catch(e) {
+    errEl.textContent = "Erreur d'analyse. Réessaie ou utilise la saisie directe.";
+    errEl.style.display = 'block';
+  }
+
+  btn.disabled = false;
+  spinner.classList.remove('show');
+  btnText.textContent = '✨ Analyser et ajouter';
+}
+
+// ======= SAISIE MANUELLE =======
+function ajouterManuel() {
+  const nom = document.getElementById('f-nom').value.trim();
+  const tel = document.getElementById('f-tel').value.trim();
+  if (!nom || !tel) return showToast('Nom et téléphone requis', 'error');
+
+  const pid = parseInt(document.getElementById('f-produit').value);
+  const p = produits.find(x => x.id === pid) || produits[0];
+  const qte = parseInt(document.getElementById('f-qte').value) || 1;
+  const livraison = document.getElementById('f-livraison').value;
+  const adresse = document.getElementById('f-adresse').value.trim();
+  const contact = document.getElementById('f-contact').value.trim();
+
+  let contactLink = contact;
+  if (!contactLink && tel) {
+    const num = tel.replace(/\D/g, '');
+    if (num.startsWith('0')) contactLink = `https://wa.me/213${num.slice(1)}`;
+  }
+
+  const commande = {
+    id: Date.now(),
+    nom, telephone: tel,
+    adresse,
+    wilaya: document.getElementById('f-wilaya').value,
+    commune: '',
+    produit: p ? p.nom : '',
+    produitId: p ? p.id : null,
+    couleur: document.getElementById('f-couleur').value || '',
+    quantite: qte,
+    prixUnitaire: p ? p.prix : 0,
+    total: p ? p.prix * qte : 0,
+    livraison: adresse ? 'domicile' : livraison,
+    stopdesk: livraison === 'bureau' ? (selectedStopdekForm || '') : '',
+    contact_link: contactLink,
+    statut: 'pending',
+    date: new Date().toISOString(),
+    zr_sent: false,
+  };
+
+  commandes.unshift(commande);
+  save(); renderCommandes();
+  ['f-nom','f-tel','f-contact','f-wilaya','f-adresse','f-couleur'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.getElementById('f-qte').value = 1;
+  selectedStopdekForm = null;
+  showToast('Commande ajoutée ✓', 'success');
+}
+
+// ======= RENDER COMMANDES =======
+const statusConfig = {
+  pending: '⏳ En attente',
+  sent: '🚚 Expédiée',
+  delivered: '✅ Livrée',
+  returned: '↩️ Retournée',
+  cashed: '💰 Encaissée',
+};
+
+function renderCommandes() {
+  const empty = document.getElementById('commandes-empty');
+  const table = document.getElementById('commandes-table');
+  const body = document.getElementById('commandes-body');
+  const count = document.getElementById('cmd-count');
+
+  if (!commandes.length) {
+    empty.style.display = 'block'; table.style.display = 'none';
+    count.textContent = ''; updateStats(); return;
+  }
+
+  empty.style.display = 'none'; table.style.display = 'block';
+  count.textContent = `(${commandes.length})`;
+
+  body.innerHTML = commandes.map(c => {
+    const isIncomplete = c.livraison === 'incomplete' || !c.wilaya || !c.telephone;
+    const livTag = c.livraison === 'bureau'
+      ? `<span class="tag-bureau">🏢 ${c.stopdesk ? c.stopdesk.substring(0,15) : 'Bureau'}</span>`
+      : c.livraison === 'incomplete'
+      ? `<span class="incomplete-tag">⚠️ Livraison ?</span>`
+      : `<span class="tag-domicile">🏠 Domicile</span>`;
+
+    const waBtn = c.contact_link
+      ? `<button class="action-btn action-wa" title="WhatsApp / Contact" onclick="ouvrirContact('${c.contact_link}')">💬</button>`
+      : '';
+
+    const zrBtn = c.zr_sent
+      ? `<button class="action-btn" style="background:#e8f5ee;color:var(--green);font-size:0.65rem;" disabled title="Déjà envoyé">✓ZR</button>`
+      : `<button class="action-btn action-zr" title="Envoyer à ZR Express" onclick="envoyerZR(${c.id})">🚀</button>`;
+
+    return `
+    <div class="commande-row ${isIncomplete ? 'incomplete' : ''}" id="row-${c.id}">
+      <div>
+        <div class="client-name">${c.nom || '—'}</div>
+        <div class="client-phone">${c.telephone || '⚠️ Tél manquant'}</div>
+        <div style="margin-top:3px;">${livTag}</div>
+        ${isIncomplete ? '<div class="incomplete-tag">⚠️ Infos manquantes</div>' : ''}
+      </div>
+      <div><span class="wilaya-badge">${c.wilaya || '?'}</span></div>
+      <div style="font-size:0.8rem;font-weight:600;">
+        ${c.produit} ×${c.quantite}
+        ${c.couleur ? `<br><span style="font-size:0.72rem;color:var(--muted);">${c.couleur}</span>` : ''}
+      </div>
+      <div class="price-cell">${c.total.toLocaleString()} DA</div>
+      <div>
+        <select class="status-select" onchange="changeStatut(${c.id}, this.value)">
+          ${Object.entries(statusConfig).map(([k,v]) => `<option value="${k}" ${c.statut===k?'selected':''}>${v}</option>`).join('')}
+        </select>
+      </div>
+      <div class="row-actions">
+        ${zrBtn}
+        ${waBtn}
+        <button class="action-btn action-edit" title="Modifier" onclick="openEdit(${c.id})">✏️</button>
+        <button class="action-btn action-del" title="Supprimer" onclick="supprimerCommande(${c.id})">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  updateStats();
+}
+
+function changeStatut(id, statut) {
+  const c = commandes.find(x => x.id === id);
+  if (c) { c.statut = statut; save(); updateStats(); }
+}
+
+function supprimerCommande(id) {
+  commandes = commandes.filter(c => c.id !== id);
+  save(); renderCommandes();
+  showToast('Commande supprimée');
+}
+
+function clearAll() {
+  if (!commandes.length) return;
+  if (confirm('Vider toutes les commandes ?')) {
+    commandes = []; save(); renderCommandes();
+    showToast('Liste vidée');
+  }
+}
+
+function ouvrirContact(link) {
+  window.open(link, '_blank');
+}
+
+// ======= ENVOYER ZR =======
+async function envoyerZR(id) {
+  const c = commandes.find(x => x.id === id);
+  if (!c) return;
+
+  if (c.livraison === 'incomplete') {
+    showToast('⚠️ Commande incomplète — modifie-la avant d\'envoyer', 'error');
+    return;
+  }
+
+  showToast('Envoi vers ZR Express...', '');
+
+  try {
+    const wilayaId = c.wilaya ? getWilayaId(c.wilaya) : '16';
+    const body = {
+      Tracking: `WN-${c.id}`,
+      TypeLivraison: c.livraison === 'bureau' ? 2 : 1,
+      TypeColis: 0,
+      Confrimee: 0,
+      Client: c.nom,
+      MobileA: c.telephone,
+      MobileB: '',
+      Adresse: c.adresse || c.stopdesk || '',
+      IDWilaya: wilayaId,
+      Commune: c.commune || '',
+      Total: String(c.total),
+      Note: c.couleur ? `Couleur: ${c.couleur}` : '',
+      TProduit: c.produit,
+      id_Externe: `WN-${c.id}`,
+      Source: 'Wasselni',
+    };
+
+    const data = await zrFetch('/parcels', 'POST', body);
+
+    if (data && (data.tracking || data.id || data.success)) {
+      c.zr_sent = true;
+      c.zr_tracking = data.tracking || data.id || '';
+      c.statut = 'sent';
+      save(); renderCommandes();
+      showToast(`🚀 Envoyé ! Tracking: ${c.zr_tracking}`, 'success');
+    } else {
+      throw new Error(JSON.stringify(data));
+    }
+  } catch(e) {
+    showToast('Erreur envoi ZR — vérifie la connexion', 'error');
+    console.error(e);
+  }
+}
+
+async function envoyerToutZR() {
+  const pending = commandes.filter(c => !c.zr_sent && c.livraison !== 'incomplete');
+  if (!pending.length) return showToast('Aucune commande à envoyer', 'error');
+  for (const c of pending) {
+    await envoyerZR(c.id);
+    await new Promise(r => setTimeout(r, 300));
+  }
+  showToast(`✓ ${pending.length} commandes envoyées`, 'success');
+}
+
+// Simple wilaya ID mapping
+function getWilayaId(wilayaName) {
+  const map = {
+    'adrar': '01', 'chlef': '02', 'laghouat': '03', 'oum el bouaghi': '04',
+    'batna': '05', 'bejaia': '06', 'biskra': '07', 'bechar': '08',
+    'blida': '09', 'bouira': '10', 'tamanrasset': '11', 'tebessa': '12',
+    'tlemcen': '13', 'tiaret': '14', 'tizi ouzou': '15', 'alger': '16',
+    'djelfa': '17', 'jijel': '18', 'setif': '19', 'saida': '20',
+    'skikda': '21', 'sidi bel abbes': '22', 'annaba': '23', 'guelma': '24',
+    'constantine': '25', 'medea': '26', 'mostaganem': '27', 'msila': '28',
+    'mascara': '29', 'ouargla': '30', 'oran': '31', 'el bayadh': '32',
+    'illizi': '33', 'bordj bou arreridj': '34', 'boumerdes': '35',
+    'el tarf': '36', 'tindouf': '37', 'tissemsilt': '38', 'el oued': '39',
+    'khenchela': '40', 'souk ahras': '41', 'tipaza': '42', 'mila': '43',
+    'ain defla': '44', 'naama': '45', 'ain temouchent': '46', 'ghardaia': '47',
+    'relizane': '48'
+  };
+  const key = wilayaName.toLowerCase().trim();
+  for (const [k, v] of Object.entries(map)) {
+    if (key.includes(k) || k.includes(key)) return v;
+  }
+  return '16';
+}
+
+// ======= STATS =======
+function updateStats() {
+  const today = new Date().toDateString();
+  const todayCount = commandes.filter(c => new Date(c.date).toDateString() === today).length;
+  const incompleteCount = commandes.filter(c => c.livraison === 'incomplete' || !c.wilaya || !c.telephone).length;
+  const sent = commandes.filter(c => c.zr_sent).length;
+  const ca = commandes.filter(c => c.statut === 'cashed').reduce((s,c) => s + c.total, 0);
+  const returned = commandes.filter(c => c.statut === 'returned').length;
+
+  document.getElementById('stat-today').textContent = todayCount;
+  document.getElementById('stat-sent').textContent = sent;
+  document.getElementById('stat-ca').textContent = ca.toLocaleString();
+  document.getElementById('stat-returned').textContent = returned;
+
+  const incInfo = document.getElementById('stat-incomplete-info');
+  if (incompleteCount > 0) {
+    incInfo.textContent = `⚠️ ${incompleteCount} incomplète(s)`;
+    incInfo.style.color = 'var(--red)';
+  } else {
+    incInfo.textContent = '✓ Tout complet';
+    incInfo.style.color = 'var(--green)';
+  }
+}
+
+// ======= EDIT =======
+function openEdit(id) {
+  editingId = id;
+  const c = commandes.find(x => x.id === id);
+  if (!c) return;
+  document.getElementById('e-nom').value = c.nom || '';
+  document.getElementById('e-tel').value = c.telephone || '';
+  document.getElementById('e-contact').value = c.contact_link || '';
+  document.getElementById('e-adresse').value = c.adresse || '';
+  document.getElementById('e-wilaya').value = c.wilaya || '';
+  document.getElementById('e-commune').value = c.commune || '';
+  document.getElementById('e-couleur').value = c.couleur || '';
+  document.getElementById('e-statut').value = c.statut || 'pending';
+  document.getElementById('e-livraison').value = c.livraison || 'incomplete';
+
+  // Stopdesk dropdown
+  const sdSel = document.getElementById('e-stopdesk');
+  sdSel.innerHTML = stopdeks.map(s => {
+    const name = s.Nom || s.nom || s.name || '';
+    return `<option value="${name}" ${c.stopdesk === name ? 'selected' : ''}>${name}</option>`;
+  }).join('');
+  document.getElementById('e-stopdesk-section').style.display = c.livraison === 'bureau' ? 'block' : 'none';
+
+  document.getElementById('modal-edit').classList.add('open');
+}
+
+function saveEdit() {
+  const c = commandes.find(x => x.id === editingId);
+  if (!c) return;
+  c.nom = document.getElementById('e-nom').value;
+  c.telephone = document.getElementById('e-tel').value;
+  c.contact_link = document.getElementById('e-contact').value;
+
+  // Auto WhatsApp if no link
+  if (!c.contact_link && c.telephone) {
+    const num = c.telephone.replace(/\D/g, '');
+    if (num.startsWith('0')) c.contact_link = `https://wa.me/213${num.slice(1)}`;
+  }
+
+  c.adresse = document.getElementById('e-adresse').value;
+  c.wilaya = document.getElementById('e-wilaya').value;
+  c.commune = document.getElementById('e-commune').value;
+  c.couleur = document.getElementById('e-couleur').value;
+  c.statut = document.getElementById('e-statut').value;
+  c.livraison = document.getElementById('e-livraison').value;
+  if (c.livraison === 'bureau') c.stopdesk = document.getElementById('e-stopdesk').value;
+
+  save(); renderCommandes(); closeModal();
+  showToast('Commande mise à jour ✓', 'success');
+}
+
+function closeModal() {
+  document.getElementById('modal-edit').classList.remove('open');
+}
+
+// ======= EXPORT EXCEL =======
+function exportExcel() {
+  if (!commandes.length) return showToast('Aucune commande', 'error');
+  const rows = [['Nom Complet*','Téléphone 1*','Téléphone 2','Produit','Quantité*','Sku','Type de stock','Adresse','Wilaya','Commune','Prix total de la commande*','Note','ID','Stopdesk ( OUI )*','Nom StopDesk']];
+  commandes.forEach(c => {
+    rows.push([
+      c.nom, c.telephone, '',
+      `${c.produit}${c.couleur ? ' - '+c.couleur : ''}`,
+      c.quantite, '', '',
+      c.adresse || '',
+      c.wilaya || '', c.commune || '',
+      c.total, '',
+      `WN-${c.id}`,
+      c.livraison === 'bureau' ? 'OUI' : '',
+      c.stopdesk || '',
+    ]);
+  });
+  const csv = rows.map(r => r.map(v => `"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `commandes_ZR_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  showToast('📥 Export téléchargé !', 'success');
+}
+
+// ======= TABS =======
+function switchTab(tab) {
+  ['msg','screenshot','form','template'].forEach(t => {
+    const content = document.getElementById(`tab-content-${t}`);
+    const btn = document.getElementById(`tab-${t}`);
+    if (content) content.classList.toggle('active', t === tab);
+    if (btn) btn.classList.toggle('active', t === tab);
+  });
+}
+
+// ======= TEMPLATE LINK COPY/SHARE =======
+function copierLienFormulaire() {
+  const link = document.getElementById('form-link').value;
+  navigator.clipboard.writeText(link).then(() => {
+    showToast('🔗 Lien copié — colle-le dans la discussion', 'success');
+  }).catch(() => {
+    showToast('Impossible de copier — sélectionne le lien manuellement', 'error');
+  });
+}
+
+function ouvrirWAavecLien() {
+  const num = document.getElementById('wa-number').value.replace(/\D/g, '');
+  const link = document.getElementById('form-link').value;
+  if (!num) return showToast('Mets le numéro du client', 'error');
+  const fullNum = num.startsWith('0') ? '213' + num.slice(1) : num;
+  const text = `📦 Merci de remplir ce formulaire pour passer votre commande :\n${link}`;
+  const url = `https://wa.me/${fullNum}?text=${encodeURIComponent(text)}`;
+  window.open(url, '_blank');
+}
+
+// ======= IMAGE CAPTURE =======
+let currentImageBase64 = null;
+
+function handleImageSelect(event) {
+  const file = event.target.files[0];
+  if (file) loadImage(file);
+}
+
+function handleDrop(event) {
+  event.preventDefault();
+  document.getElementById('drop-zone').style.borderColor = 'var(--border)';
+  const file = event.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) loadImage(file);
+}
+
+function loadImage(file) {
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const base64 = e.target.result.split(',')[1];
+    currentImageBase64 = base64;
+    document.getElementById('img-preview-src').src = e.target.result;
+    document.getElementById('img-preview').style.display = 'block';
+    document.getElementById('drop-zone').style.display = 'none';
+    document.getElementById('btn-analyser-img').disabled = false;
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearImage() {
+  currentImageBase64 = null;
+  document.getElementById('img-preview').style.display = 'none';
+  document.getElementById('drop-zone').style.display = 'flex';
+  document.getElementById('btn-analyser-img').disabled = true;
+  document.getElementById('img-input-gallery').value = '';
+}
+
+async function analyserImage() {
+  if (!currentImageBase64) return;
+
+  const btn = document.getElementById('btn-analyser-img');
+  const spinner = document.getElementById('spinner-img');
+  const btnText = document.getElementById('btn-text-img');
+  const errEl = document.getElementById('img-error');
+
+  btn.disabled = true;
+  spinner.classList.add('show');
+  btnText.textContent = 'Analyse en cours...';
+  errEl.style.display = 'none';
+
+  const produitsInfo = produits.map(p => `- ${p.nom} (id:${p.id}): ${p.prix} DA`).join('\n');
+  const stopdekNames = stopdeks.slice(0, 50).map(s => s.Nom || s.nom || s.name || '').filter(Boolean).join(', ');
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        messages: [{
+          role: "user",
+          content: [
+            {
+              type: "image",
+              source: { type: "base64", media_type: "image/jpeg", data: currentImageBase64 }
+            },
+            {
+              type: "text",
+              text: `Tu es un assistant de commandes pour vendeur algérien.
+Analyse cette capture d'écran de discussion (WhatsApp, Messenger, Instagram, SMS...).
+Extrais les informations de commande du CLIENT uniquement (pas du vendeur).
+Le message peut être en français, arabe ou darija algérien.
+
+Produits disponibles:
+${produitsInfo}
+
+Bureaux ZR Express: ${stopdekNames || 'non chargés'}
+
+Règles:
+1. Adresse précise → livraison = "domicile"
+2. "stopdesk/bureau/نقطة" → livraison = "bureau"
+3. Rien précisé → livraison = "incomplete"
+4. Champs manquants → mets ""
+
+Réponds UNIQUEMENT avec ce JSON sans markdown:
+{
+  "nom": "",
+  "telephone": "",
+  "adresse": "",
+  "wilaya": "",
+  "commune": "",
+  "produit": "",
+  "produitId": null,
+  "couleur": "",
+  "quantite": 1,
+  "prixUnitaire": 0,
+  "total": 0,
+  "livraison": "domicile|bureau|incomplete",
+  "stopdesk": "",
+  "contact_link": ""
+}`
+            }
+          ]
+        }]
+      })
+    });
+
+    const data = await res.json();
+    const text = data.content.map(i => i.text || '').join('');
+    const clean = text.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
+
+    // Auto WhatsApp link
+    if (parsed.telephone && !parsed.contact_link) {
+      const num = parsed.telephone.replace(/\D/g, '');
+      if (num.startsWith('0')) parsed.contact_link = `https://wa.me/213${num.slice(1)}`;
+    }
+
+    const commande = {
+      id: Date.now(),
+      ...parsed,
+      statut: 'pending',
+      date: new Date().toISOString(),
+      zr_sent: false,
+      source: 'screenshot',
+    };
+
+    commandes.unshift(commande);
+    save(); renderCommandes();
+    clearImage();
+
+    if (parsed.livraison === 'incomplete') {
+      showToast('⚠️ Commande incomplète — info livraison manquante', 'error');
+    } else {
+      showToast('📸 Commande extraite ✓', 'success');
+    }
+
+  } catch(e) {
+    errEl.textContent = "Erreur d'analyse. Vérifie que l'image est lisible.";
+    errEl.style.display = 'block';
+  }
+
+  btn.disabled = false;
+  spinner.classList.remove('show');
+  btnText.textContent = '📸 Analyser la capture';
+}
+
+// ======= TOAST =======
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ======= INIT =======
+renderProduits();
+renderCommandes();
+
+// If stopdeks already cached, show them
+if (stopdeks.length) {
+  renderStopdeksPanel(stopdeks);
+  renderStopdeksForm(stopdeks);
+  document.getElementById('zr-dot').className = 'zr-dot connected';
+  document.getElementById('zr-status-text').textContent = `${stopdeks.length} bureaux en cache`;
+  document.getElementById('zr-badge').textContent = 'Configuré';
+  document.getElementById('zr-badge').style.background = 'var(--green-bg)';
+  document.getElementById('zr-badge').style.color = 'var(--green)';
+}
+</script>
+</body>
+</html>
